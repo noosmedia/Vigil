@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.4.11 (2026-12-24)
+
+### Behoben
+- Die Prüfanimation „Schild“ läuft im hellen Modus jetzt genauso flüssig wie im dunklen.
+
+---
+
+### Fixed
+- The "Shield" scan animation now runs just as smoothly in light mode as in dark mode.
+
 ## 0.4.10 (2026-12-16)
 
 ### Neu
