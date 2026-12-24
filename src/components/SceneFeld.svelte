@@ -2,7 +2,7 @@
   // Look „Feld“: Lichtmarken stehen für Dateien. Ruhig atmend im geschützten Zustand,
   // während einer Prüfung beschriftete Bereiche, eine Prüffront und Teilchen, die zur Front strömen.
   import { onMount } from 'svelte'
-  import { bands, fitCanvas, frontPosition, loop, readColors, seeded, shieldPath, smooth, softGlow, type Band, type Colors, type SceneProps } from './scene'
+  import { bands, fitCanvas, frontPosition, loop, readColors, seeded, shieldPath, smooth, type Band, type Colors, type SceneProps } from './scene'
 
   let { mode, progress = 0, segments = [], segmentIndex = 0, scanned = 0, threats = 0, pulse = 0, labels = [] }: SceneProps = $props()
 
@@ -42,9 +42,6 @@
   let H = 0
   let dpr = 1
   let colors: Colors = readColors()
-  // Linien und Beschriftungen auf hellem Grund etwas kräftiger
-  const boost = (a: number) => Math.min(1, a * colors.gain)
-  const TAU = Math.PI * 2
   let shownFront = 0
   let timeScale = 1
   let clock = 0
@@ -184,42 +181,6 @@
       }
       a = Math.min(1, a + p.lens * .55) * edge
 
-      if (colors.light) {
-        // Heller Modus, „Tinte auf Papier“: runde, zarte Punkte. Was sich bewegt (Welle, Front, Maus),
-        // färbt sich in der Akzentfarbe und bekommt einen weichen Hof; das ersetzt das Leuchten im Dunkeln
-        lit = Math.max(lit, p.lens)
-        let px = p.x
-        let py = p.y
-        // Unter der Maus weichen die Punkte sanft aus
-        if (p.lens > 0.01) {
-          const d = Math.max(1, Math.sqrt(dx * dx + dy * dy))
-          px += (dx / d) * p.lens * 7
-          py += (dy / d) * p.lens * 7
-        }
-        const r = size * 0.6 + lit * 0.9
-        const ink = a * 0.85 * (1 - lit * 0.7)
-        if (ink > 0.02) {
-          ctx.globalAlpha = Math.min(1, ink)
-          ctx.fillStyle = `rgb(${colors.dot})`
-          ctx.beginPath()
-          ctx.arc(px, py, r, 0, TAU)
-          ctx.fill()
-        }
-        if (lit > 0.04) {
-          ctx.fillStyle = `rgb(${scanning ? frontRgb : tint})`
-          ctx.globalAlpha = Math.min(1, lit * (0.55 + a * 0.6))
-          ctx.beginPath()
-          ctx.arc(px, py, r, 0, TAU)
-          ctx.fill()
-          if (lit > 0.4) {
-            const s = r * 7
-            ctx.globalAlpha = Math.min(1, (lit - 0.4) * 0.9)
-            ctx.drawImage(softGlow(scanning ? frontRgb : tint), px - s / 2, py - s / 2, s, s)
-          }
-        }
-        continue
-      }
-
       size += p.lens * 1.2
       ctx.globalAlpha = a * (1 - lit * 0.6)
       ctx.fillStyle = `rgb(${colors.dot})`
@@ -240,7 +201,7 @@
         const x0 = b.start * W
         const x1 = b.end * W
         if (i > 0 && x0 > 0 && x0 < W) {
-          ctx.globalAlpha = boost(0.12)
+          ctx.globalAlpha = 0.12
           ctx.fillStyle = `rgb(${colors.dot})`
           for (let y = 18; y < H - 30; y += 6) ctx.fillRect(x0, y, 1, 2)
         }
@@ -251,7 +212,7 @@
         let text = b.label
         while (text.length > 3 && ctx.measureText(text).width > width - 14) text = text.slice(0, -2)
         if (text !== b.label) text = text.slice(0, -1) + '…'
-        ctx.globalAlpha = boost(active ? 0.95 : done ? 0.55 : 0.32)
+        ctx.globalAlpha = active ? 0.95 : done ? 0.55 : 0.32
         ctx.fillStyle = active ? `rgb(${frontRgb})` : `rgb(${colors.dot})`
         ctx.fillText(text, Math.max(6, x0 + 7), 14)
         if (active) ctx.fillRect(Math.max(6, x0 + 7), 30, Math.min(width - 14, 26), 1.5)
@@ -274,7 +235,7 @@
     ctx.fillStyle = `rgb(${colors.safe})`
     for (const q of parts) {
       const dist = Math.max(0, q.x - front)
-      ctx.globalAlpha = boost(Math.min(0.75, (1 - dist / 300) * 0.8) * q.life)
+      ctx.globalAlpha = Math.min(0.75, (1 - dist / 300) * 0.8) * q.life
       ctx.fillRect(q.x, q.y, Math.min(14, 3 + q.vx * 2), 1)
     }
 
@@ -298,7 +259,7 @@
     const glowing = hot.length ? hot : mode === 'threat' ? hashedHot(threats) : []
     for (const p of glowing) {
       const beat = 0.5 + 0.5 * Math.sin(t * 3.2 + p.phase)
-      ctx.globalAlpha = boost(0.18 + beat * 0.12)
+      ctx.globalAlpha = 0.18 + beat * 0.12
       ctx.fillStyle = `rgb(${colors.threat})`
       ctx.beginPath()
       ctx.arc(p.x, p.y, 10 + beat * 3, 0, Math.PI * 2)
@@ -318,7 +279,7 @@
       const k = (now - r.born) / r.life
       if (k < 0) continue
       const e = 1 - Math.pow(1 - k, 3)
-      ctx.globalAlpha = boost((1 - k) * (r.kind === 'wave' ? 0.35 : 0.6))
+      ctx.globalAlpha = (1 - k) * (r.kind === 'wave' ? 0.35 : 0.6)
       ctx.strokeStyle = `rgb(${r.kind === 'threat' ? colors.threat : r.kind === 'warn' ? colors.warn : colors.safe})`
       ctx.lineWidth = r.kind === 'wave' ? 1 : 1.2
       ctx.beginPath()
