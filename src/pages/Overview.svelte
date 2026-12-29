@@ -6,6 +6,8 @@
   import SceneFeld from '../components/SceneFeld.svelte'
   import SceneOrbit from '../components/SceneOrbit.svelte'
   import SceneTerminal from '../components/SceneTerminal.svelte'
+  import SceneKosmos from '../components/SceneKosmos.svelte'
+  import SceneKristall from '../components/SceneKristall.svelte'
   import SceneBlueprint from '../components/SceneBlueprint.svelte'
   import type { SceneMode } from '../components/scene'
   import Icon from '../components/Icon.svelte'
@@ -170,13 +172,17 @@
           <SceneTerminal mode={sceneMode} {progress} {segments} segmentIndex={job?.segmentIndex} scanned={job?.scanned} threats={app.threatCount || jobThreats} pulse={app.pulse} labels={segLabels} />
         {:else if look === 'blaupause'}
           <SceneBlueprint mode={sceneMode} {progress} {segments} segmentIndex={job?.segmentIndex} scanned={job?.scanned} threats={app.threatCount || jobThreats} pulse={app.pulse} labels={segLabels} {threatPaths} />
+        {:else if look === 'kosmos'}
+          <SceneKosmos mode={sceneMode} {progress} {segments} segmentIndex={job?.segmentIndex} scanned={job?.scanned} threats={app.threatCount || jobThreats} pulse={app.pulse} labels={segLabels} />
+        {:else if look === 'kristall'}
+          <SceneKristall mode={sceneMode} {progress} {segments} segmentIndex={job?.segmentIndex} scanned={job?.scanned} threats={app.threatCount || jobThreats} pulse={app.pulse} labels={segLabels} />
         {:else}
           <SceneFeld mode={sceneMode} {progress} {segments} segmentIndex={job?.segmentIndex} scanned={job?.scanned} threats={jobThreats} pulse={app.pulse} labels={segLabels} />
         {/if}
       </div>
     {:else}
       <div class="landscape" class:quiet={look !== 'feld'} aria-hidden="true">
-        <Drift />
+        <Drift waves={look !== 'kosmos' && look !== 'kristall'} />
       </div>
       <div class="beacon">
         <Beacon {look} {status} pulse={app.pulse} />

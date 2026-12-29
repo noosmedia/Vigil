@@ -256,6 +256,8 @@ export default {
       orbit: { name: 'Radar', text: 'A beam of light sweeps across concentric rings.' },
       terminal: { name: 'Signal', text: 'A flowing wave with a live log during scans.' },
       blaupause: { name: 'Layers', text: 'Floating layers and a map of scanned folders.' },
+      kosmos: { name: 'Cosmos', text: 'A black hole with a glowing disc pulls the files in.' },
+      kristall: { name: 'Crystal', text: 'A cut gem splits the light into a fan of colour.' },
     },
     palettes: {
       aurora: 'Aurora',

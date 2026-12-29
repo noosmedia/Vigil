@@ -1,15 +1,39 @@
 <script lang="ts">
   import type { Look } from '../lib/types'
   import type { Status } from '../lib/store.svelte'
-  import { seeded, shieldPath } from './scene'
+  import SceneKosmos from './SceneKosmos.svelte'
+  import SceneKristall from './SceneKristall.svelte'
+  import { seeded, shieldPath, type SceneMode } from './scene'
 
   let { look, status = 'safe', pulse = 0 }: { look: Look; status?: Status; pulse?: number } = $props()
   const id = $props.id()
   const rand = seeded(520)
   const stars = Array.from({ length: 90 }, () => ({ x: rand() * 440, y: rand() * 440, r: rand() * 1.4 }))
+  // Räumliche Looks zeichnen auf eine Leinwand, das Zeichen liegt darüber
+  const mode = $derived<SceneMode>(status === 'busy' ? 'counting' : status === 'safe' || status === 'warn' || status === 'threat' ? status : 'setup')
   const warning = $derived(status === 'threat' || status === 'warn')
 </script>
 
+{#snippet symbol()}
+  <g class="symbol" stroke-linecap="round" stroke-linejoin="round" stroke-width="15">
+    {#if warning}
+      <path d="M220 166V222 M220 256v1"/>
+    {:else if status === 'safe'}
+      <path class="check" pathLength="1" d="M174 216 207 248 270 182" />
+    {:else}
+      <circle cx="220" cy="220" r="31" stroke-dasharray="138 57" class="turn" />
+    {/if}
+  </g>
+{/snippet}
+
+{#if look === 'kosmos' || look === 'kristall'}
+  <div class="spatial" class:gem={look === 'kristall'}>
+    {#if look === 'kosmos'}<SceneKosmos {mode} {pulse} />{:else}<SceneKristall {mode} {pulse} />{/if}
+    <svg viewBox="0 0 440 440" aria-hidden="true" fill="none" stroke="currentColor">
+      <g transform={look === 'kosmos' ? 'translate(62 64) scale(.72)' : 'translate(22 -4) scale(.9)'}>{@render symbol()}</g>
+    </svg>
+  </div>
+{:else}
 <svg viewBox="0 0 440 440" aria-hidden="true" fill="none" stroke="currentColor">
   <defs>
     <linearGradient id="{id}-edge" x1="0" x2=".8" y1="0" y2="1">
@@ -41,18 +65,6 @@
   {#if pulse}
     {#key pulse}<circle cx="220" cy="220" r="200" class="ping" />{/key}
   {/if}
-
-  {#snippet symbol()}
-    <g class="symbol" stroke-linecap="round" stroke-linejoin="round" stroke-width="15">
-      {#if warning}
-        <path d="M220 166V222 M220 256v1"/>
-      {:else if status === 'safe'}
-        <path class="check" pathLength="1" d="M174 216 207 248 270 182" />
-      {:else}
-        <circle cx="220" cy="220" r="31" stroke-dasharray="138 57" class="turn" />
-      {/if}
-    </g>
-  {/snippet}
 
   {#if look === 'feld'}
     <circle cx="220" cy="220" r="184" opacity=".23"/>
@@ -118,8 +130,12 @@
     {/each}
   {/if}
 </svg>
+{/if}
 
 <style>
+  .spatial { position: relative; width: 100%; height: 100%; }
+  .spatial svg { position: absolute; inset: 0; }
+  .spatial .symbol, :global([data-theme='light']) .spatial .symbol { stroke: white; filter: drop-shadow(0 1px 5px rgba(0,0,0,.45)); }
   svg { display: block; width: 100%; height: 100%; overflow: visible; }
   .haze { stop-color: rgba(var(--haze, var(--glow-rgb, var(--safe-rgb))), .5); }
   .shine { filter: drop-shadow(0 0 5px currentColor) drop-shadow(0 0 11px currentColor); }

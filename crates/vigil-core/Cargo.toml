@@ -16,6 +16,10 @@ ed25519-dalek = { version = "3.0.0", default-features = false }
 [target.'cfg(unix)'.dependencies]
 libc = "0.2.186"
 
+# Abgleich mit den Prüfsummen der Paketdatenbank (dpkg führt nur MD5)
+[target.'cfg(target_os = "linux")'.dependencies]
+md-5 = "0.11.0"
+
 # Windows-Schicht: Dateizugriff ohne Verknüpfungen, Rechte, Prozesse, bekannte Ordner
 [target.'cfg(windows)'.dependencies]
 windows-sys = { version = "0.61.2", features = [

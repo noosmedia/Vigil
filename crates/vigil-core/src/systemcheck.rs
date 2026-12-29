@@ -5,7 +5,9 @@
 use crate::cmd::{self, CmdOutput};
 use crate::fsutil;
 use crate::i18n::Text;
+use crate::lynis;
 use crate::paths;
+use crate::rkfilter;
 use crate::state::{new_job, StateWriter};
 use crate::sysinfo;
 use crate::tr;
@@ -67,11 +69,12 @@ pub fn run_systemcheck(trigger: Trigger) -> Job {
     let steps: [(Text, CheckFn); 7] = [
         (tr!("Virensignaturen", "Virus signatures"), check_signatures),
         (tr!("ClamAV-Dienste", "ClamAV services"), check_services),
-        (tr!("Systemupdates", "System updates"), check_updates),
         (tr!("Firewall", "Firewall"), check_firewall),
         (tr!("Offene Ports", "Open ports"), check_ports),
         (tr!("Rootkit-Suche (rkhunter)", "Rootkit scan (rkhunter)"), check_rkhunter),
         (tr!("Systemhärtung (Lynis)", "System hardening (Lynis)"), check_lynis),
+        // Zuletzt: Lynis lädt die Paketliste neu, erst danach stimmt die Zahl der Updates
+        (tr!("Systemupdates", "System updates"), check_updates),
     ];
     job.total = steps.len() as u64;
     job.counted = true;
@@ -258,12 +261,11 @@ fn check_updates() -> Vec<CheckItem> {
     let (status, title) = if !sec.is_empty() {
         (
             CheckStatus::Warn,
-            tr!(
-                "{} Sicherheitsupdates und {} weitere Updates verfügbar",
-                "{} security updates and {} other updates available",
-                sec.len(),
-                other.len()
-            ),
+            match (sec.len(), other.len()) {
+                (1, 0) => tr!("Ein Sicherheitsupdate verfügbar", "One security update available"),
+                (n, 0) => tr!("{} Sicherheitsupdates verfügbar", "{} security updates available", n),
+                (n, m) => tr!("Sicherheitsupdates: {}, weitere Updates: {}", "Security updates: {}, other updates: {}", n, m),
+            },
         )
     } else {
         (CheckStatus::Info, tr!("{} Updates verfügbar", "{} updates available", other.len()))
@@ -424,22 +426,6 @@ fn check_ports() -> Vec<CheckItem> {
 // rkhunter
 // ---------------------------------------------------------------------------
 
-/// Fasst rkhunter-Warnungen zusammen (Folgezeilen gehören zur vorherigen Warnung).
-pub fn parse_rkhunter(out: &str) -> Vec<String> {
-    let mut v: Vec<String> = Vec::new();
-    for line in out.lines() {
-        if let Some(w) = line.strip_prefix("Warning:") {
-            v.push(w.trim().to_string());
-        } else if line.starts_with(char::is_whitespace) && !line.trim().is_empty() {
-            if let Some(last) = v.last_mut() {
-                last.push(' ');
-                last.push_str(line.trim());
-            }
-        }
-    }
-    v
-}
-
 fn check_rkhunter() -> Vec<CheckItem> {
     let what = tr!("Rootkit-Suche", "Rootkit scan");
     let Some(rk) = cmd::find_program("rkhunter") else {
@@ -475,39 +461,59 @@ fn check_rkhunter() -> Vec<CheckItem> {
             Err(e) => failed(e),
         };
     }
+    let buffers = rkfilter::BufferWatch::start();
     let out = match cmd::run(&rk, &["--check", "--sk", "--nocolors", "--rwo"], T_LONG) {
         Ok(o) => o,
         Err(e) => return vec![not_checked("rkhunter", Category::Rootkit, &what, &e)],
     };
-    let warnings = parse_rkhunter(&out.stdout);
+    let warnings = rkfilter::parse(&out.stdout);
     if warnings.is_empty() && !matches!(out.code, Some(0) | Some(1)) {
         let why = tr!("rkhunter: {}", "rkhunter: {}", out.error_text());
         return vec![not_checked("rkhunter", Category::Rootkit, &what, &why)];
     }
+    // Nachweislich harmlose Meldungen weglassen
+    let (warnings, harmless) = rkfilter::filter(warnings, &rkfilter::System::load(buffers));
+    let checked = match harmless {
+        0 => Text::default(),
+        1 => tr!("Ein Hinweis von rkhunter wurde nachgeprüft und ist harmlos.", "One rkhunter notice was verified and is harmless."),
+        n => tr!("{} Hinweise von rkhunter wurden nachgeprüft und sind harmlos.", "{} rkhunter notices were verified and are harmless.", n),
+    };
     if warnings.is_empty() {
         return vec![item(
             "rkhunter",
             Category::Rootkit,
             CheckStatus::Ok,
             tr!("Keine Auffälligkeiten bei der Rootkit-Suche", "No anomalies found by the rootkit scan"),
-            Text::join(&[tr!("rkhunter hat nichts gemeldet.", "rkhunter reported nothing."), note]),
+            Text::join(&[if harmless == 0 { tr!("rkhunter hat nichts gemeldet.", "rkhunter reported nothing.") } else { checked }, note]),
         )];
     }
+    let changed = warnings.iter().any(|w| w.is_file_change());
     let mut i = item(
         "rkhunter",
         Category::Rootkit,
         CheckStatus::Warn,
-        tr!("rkhunter meldet {} Auffälligkeiten", "rkhunter reports {} anomalies", warnings.len()),
+        match warnings.len() {
+            1 => tr!("rkhunter meldet eine Auffälligkeit", "rkhunter reports one anomaly"),
+            n => tr!("rkhunter meldet {} Auffälligkeiten", "rkhunter reports {} anomalies", n),
+        },
         Text::join(&[
-            tr!(
-                "Oft sind das harmlose Änderungen durch Systemupdates. Den Ausgangsstand nur neu erfassen, wenn die Änderungen erklärbar sind.",
-                "These are often harmless changes caused by system updates. Only record the baseline again if the changes can be explained."
-            ),
+            if changed {
+                tr!(
+                    "Vigil konnte dafür keine harmlose Ursache nachweisen. Den Ausgangsstand nur neu erfassen, wenn die Änderungen erklärbar sind.",
+                    "Vigil could not prove a harmless cause. Only record the baseline again if the changes can be explained."
+                )
+            } else {
+                tr!("Vigil konnte dafür keine harmlose Ursache nachweisen.", "Vigil could not prove a harmless cause.")
+            },
+            checked,
             note,
         ]),
     );
-    set_list(&mut i, same_list(warnings));
-    i.fix = fix("rkhunter-baseline", tr!("Ausgangsstand neu erfassen", "Record baseline again"));
+    set_list(&mut i, warnings.iter().map(|w| w.explain()).collect());
+    // Ein neuer Ausgangsstand hilft nur bei geänderten Dateien
+    if changed {
+        i.fix = fix("rkhunter-baseline", tr!("Ausgangsstand neu erfassen", "Record baseline again"));
+    }
     vec![i]
 }
 
@@ -515,47 +521,9 @@ fn check_rkhunter() -> Vec<CheckItem> {
 // Lynis
 // ---------------------------------------------------------------------------
 
-/// Ergebnis aus lynis-report.dat.
-#[derive(Debug, Default, PartialEq)]
-pub struct LynisReport {
-    pub hardening_index: Option<u32>,
-    pub warnings: Vec<String>,
-    pub suggestions: Vec<String>,
-}
-
-/// Wertet `/var/log/lynis-report.dat` aus (`hardening_index`, `warning[]`, `suggestion[]`).
-pub fn parse_lynis_report(text: &str) -> LynisReport {
-    let mut r = LynisReport::default();
-    let entry = |v: &str| -> String {
-        // Format: TEST-ID|Text|Details|Lösung|
-        let f: Vec<&str> = v.split('|').collect();
-        let id = f.first().copied().unwrap_or("").trim();
-        let text = f.get(1).copied().unwrap_or("").trim();
-        let details = f.get(2).copied().unwrap_or("").trim();
-        let mut s = text.to_string();
-        if !details.is_empty() && details != "-" {
-            s.push_str(&format!(" ({details})"));
-        }
-        if !id.is_empty() {
-            s.push_str(&format!(" [{id}]"));
-        }
-        s
-    };
-    for line in text.lines() {
-        if let Some(v) = line.strip_prefix("hardening_index=") {
-            r.hardening_index = v.trim().parse().ok();
-        } else if let Some(v) = line.strip_prefix("warning[]=") {
-            r.warnings.push(entry(v));
-        } else if let Some(v) = line.strip_prefix("suggestion[]=") {
-            r.suggestions.push(entry(v));
-        }
-    }
-    r
-}
-
 fn check_lynis() -> Vec<CheckItem> {
     let what = tr!("Systemhärtung", "System hardening");
-    let Some(lynis) = cmd::find_program("lynis") else {
+    let Some(program) = cmd::find_program("lynis") else {
         return vec![item(
             "lynis-warnings",
             Category::Haertung,
@@ -574,7 +542,7 @@ fn check_lynis() -> Vec<CheckItem> {
     }
     let report_path = Path::new("/var/log/lynis-report.dat");
     let started = SystemTime::now() - Duration::from_secs(2);
-    let out: CmdOutput = match cmd::run(&lynis, &["audit", "system", "--quick", "--no-colors", "--quiet"], T_LONG) {
+    let out: CmdOutput = match cmd::run(&program, &["audit", "system", "--quick", "--no-colors", "--quiet"], T_LONG) {
         Ok(o) => o,
         Err(e) => return vec![not_checked("lynis-warnings", Category::Haertung, &what, &e)],
     };
@@ -595,14 +563,15 @@ fn check_lynis() -> Vec<CheckItem> {
             return vec![not_checked("lynis-warnings", Category::Haertung, &what, &why)];
         }
     };
-    let r = parse_lynis_report(&text);
+    let r = lynis::parse(&text);
     LAST_HARDENING.with(|h| h.set(r.hardening_index));
 
     let idx = r
         .hardening_index
         .map(|i| tr!("Härtungsindex {} von 100.", "Hardening index {} out of 100.", i))
         .unwrap_or_default();
-    let mut w = if r.warnings.is_empty() {
+    let mut texts = lynis::explain_warnings(&r.warnings);
+    let mut w = if texts.is_empty() {
         item(
             "lynis-warnings",
             Category::Haertung,
@@ -611,35 +580,47 @@ fn check_lynis() -> Vec<CheckItem> {
             idx.clone(),
         )
     } else {
-        item(
-            "lynis-warnings",
-            Category::Haertung,
-            CheckStatus::Warn,
-            tr!("Lynis meldet {} Warnungen", "Lynis reports {} warnings", r.warnings.len()),
-            idx.clone(),
-        )
+        let minor = r.warnings.iter().all(lynis::is_minor);
+        let title = match (texts.len(), minor) {
+            (1, true) => tr!("Ein Hinweis zur Systemhärtung", "One note on system hardening"),
+            (n, true) => tr!("{} Hinweise zur Systemhärtung", "{} notes on system hardening", n),
+            (1, false) => tr!("Eine Warnung zur Systemhärtung", "One warning on system hardening"),
+            (n, false) => tr!("{} Warnungen zur Systemhärtung", "{} warnings on system hardening", n),
+        };
+        // Eine einzelne Meldung steht gleich in der Zeile, ohne Aufklappen
+        let detail = if texts.len() == 1 { Text::join(&[texts.remove(0), idx.clone()]) } else { idx.clone() };
+        item("lynis-warnings", Category::Haertung, if minor { CheckStatus::Info } else { CheckStatus::Warn }, title, detail)
     };
-    set_list(&mut w, same_list(r.warnings));
-    let mut s = if r.suggestions.is_empty() {
+    set_list(&mut w, texts);
+    let (tips, skipped) = lynis::explain_suggestions(&r.suggestions, &r.warnings);
+    let skipped = match skipped {
+        0 => Text::default(),
+        1 => tr!("Ein Vorschlag, der nur für Server oder Firmen sinnvoll ist, wurde weggelassen.", "One suggestion that only makes sense for servers or companies was left out."),
+        n => tr!("{} Vorschläge, die nur für Server oder Firmen sinnvoll sind, wurden weggelassen.", "{} suggestions that only make sense for servers or companies were left out.", n),
+    };
+    let mut s = if tips.is_empty() {
         item(
             "lynis-suggestions",
             Category::Haertung,
             CheckStatus::Ok,
             tr!("Keine Vorschläge zur Härtung", "No hardening suggestions"),
-            idx,
+            Text::join(&[skipped, idx]),
         )
     } else {
         item(
             "lynis-suggestions",
             Category::Haertung,
             CheckStatus::Info,
-            tr!("{} Vorschläge zur Härtung", "{} hardening suggestions", r.suggestions.len()),
-            tr!(
-                "Empfehlungen von Lynis. Nicht jeder Vorschlag passt zu einem Arbeitsplatzrechner.",
-                "Recommendations from Lynis. Not every suggestion suits a desktop computer."
-            ),
+            match tips.len() {
+                1 => tr!("Ein freiwilliger Vorschlag für mehr Sicherheit", "One optional suggestion for more security"),
+                n => tr!("{} freiwillige Vorschläge für mehr Sicherheit", "{} optional suggestions for more security", n),
+            },
+            Text::join(&[
+                tr!("Kein Zeichen für ein Problem. Der PC ist auch ohne diese Schritte benutzbar.", "Not a sign of a problem. The PC works fine without these steps."),
+                skipped,
+            ]),
         )
     };
-    set_list(&mut s, same_list(r.suggestions));
+    set_list(&mut s, tips);
     vec![w, s]
 }

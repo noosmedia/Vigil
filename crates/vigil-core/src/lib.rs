@@ -20,11 +20,15 @@ pub mod engine;
 pub mod extrasigs;
 pub mod fsutil;
 pub mod lock;
+#[cfg(target_os = "linux")]
+mod lynis;
 pub mod paths;
 pub mod pro;
 pub mod quarantine;
 pub mod quick;
 pub mod reports;
+#[cfg(target_os = "linux")]
+mod rkfilter;
 pub mod scanner;
 #[cfg_attr(any(windows, target_os = "macos"), path = "win/schedule.rs")]
 pub mod schedule;

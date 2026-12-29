@@ -256,6 +256,8 @@ export default {
       orbit: { name: 'Radar', text: 'Ein Lichtstrahl tastet die Ringe ab.' },
       terminal: { name: 'Signal', text: 'Eine fließende Welle und das Live-Protokoll beim Prüfen.' },
       blaupause: { name: 'Ebenen', text: 'Schwebende Schichten und eine Karte der geprüften Ordner.' },
+      kosmos: { name: 'Kosmos', text: 'Ein Schwarzes Loch mit glühender Scheibe zieht die Dateien an.' },
+      kristall: { name: 'Kristall', text: 'Ein geschliffener Stein bricht das Licht in einen Farbfächer.' },
     },
     palettes: {
       aurora: 'Aurora',

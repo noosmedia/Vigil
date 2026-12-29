@@ -1,6 +1,8 @@
 <script lang="ts">
   // Zwei Tiefenebenen mit versetzten Wellen. Nur die Ebenen bewegen sich.
   import { seeded } from './scene'
+  // Ohne Wellen bleibt nur der Sternenstaub
+  let { waves = true }: { waves?: boolean } = $props()
   const rnd = seeded(396)
   const dust = Array.from({ length: 136 }, () => ({ x: rnd()*1200, y: rnd()*480, r: rnd()*1.5 }))
   function curve(n: number) {
@@ -13,6 +15,7 @@
   {#each dust as d}
     <circle cx={d.x} cy={d.y} r={d.r} opacity={d.r*.38} fill="currentColor"/>
   {/each}
+  {#if waves}
   <g stroke="currentColor" stroke-linecap="round" class="back">
     {#each Array(26) as _, i}
       <path d={curve(i/25)} opacity={.055 + .19 * (1-i/25)} stroke-width=".8"/>
@@ -23,6 +26,7 @@
       <path d={curve(i/42)} stroke-dasharray=".1 {5 + i*.12}" opacity={.72-i*.014} stroke-width={1.4+i*.017}/>
     {/each}
   </g>
+  {/if}
 </svg>
 
 <style>

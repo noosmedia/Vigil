@@ -1,4 +1,4 @@
-// Gemeinsame Grundlagen der vier Statusbilder (Feld, Orbit, Terminal, Blaupause)
+// Gemeinsame Grundlagen der Statusbilder (Feld, Orbit, Terminal, Blaupause, Kosmos, Kristall)
 
 import type { Segment } from '../lib/types'
 
@@ -23,6 +23,8 @@ export interface Colors {
   safe: string
   warn: string
   threat: string
+  // Zweite Farbe der Farbwelt; ältere Farbwelten haben nur die Akzentfarbe
+  haze: string
   text: string
   bg: string
   // Heller Grund: dunkle Punkte leuchten dort nicht von selbst. Die Looks zeichnen dann runde,
@@ -40,6 +42,7 @@ export function readColors(prev?: Colors): Colors {
     safe: v('--safe-rgb', prev?.safe ?? '143,227,184'),
     warn: v('--warn-rgb', prev?.warn ?? '232,193,112'),
     threat: v('--threat-rgb', prev?.threat ?? '255,107,87'),
+    haze: v('--glow-rgb', '') || v('--safe-rgb', prev?.haze ?? '143,227,184'),
     text: v('--text', '#dde4e0'),
     bg: v('--bg', '#151a19'),
     gain: parseFloat(v('--scene-gain', '1')) || 1,
@@ -162,9 +165,9 @@ export function loop(host: HTMLElement, frame: (now: number, reduced: boolean) =
 
 /** Canvas an die Größe des Elternelements anpassen */
 export function fitCanvas(host: HTMLElement, canvas: HTMLCanvasElement) {
-  const r = host.getBoundingClientRect()
-  const W = Math.max(1, Math.floor(r.width))
-  const H = Math.max(1, Math.floor(r.height))
+  // Bewusst nicht getBoundingClientRect: Beim Einblenden ist das Feld kurz verkleinert (scale)
+  const W = Math.max(1, host.clientWidth)
+  const H = Math.max(1, host.clientHeight)
   const dpr = Math.min(2, window.devicePixelRatio || 1)
   canvas.width = Math.floor(W * dpr)
   canvas.height = Math.floor(H * dpr)

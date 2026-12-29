@@ -125,7 +125,7 @@
                 </div>
               </div>
               {#if openId === it.id && it.list.length}
-                <ul class="list mono" transition:slide={{ duration: 260 }}>
+                <ul class="list" class:mono={!it.id.startsWith('lynis-')} transition:slide={{ duration: 260 }}>
                   {#each i18n.locale === 'en' && it.listEn?.length ? it.listEn : it.list as l}<li>{l}</li>{/each}
                 </ul>
               {/if}
@@ -275,6 +275,13 @@
     max-height: 260px;
     overflow-y: auto;
     user-select: text;
+  }
+  .list:not(.mono) {
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  .list:not(.mono) li {
+    padding: 5px 0;
   }
   .list li {
     padding: 2px 0;

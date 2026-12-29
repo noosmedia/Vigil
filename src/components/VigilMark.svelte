@@ -63,8 +63,8 @@
     color: var(--safe);
     transition: color .35s;
   }
-  /* Das Gehäuse ist auch im hellen Modus dunkel. */
-  :global([data-theme='light']) .mark { color: #57f7cb; }
+  /* Das Gehäuse ist auch im hellen Modus dunkel, daher leuchtet das Zeichen wie im dunklen Modus. */
+  :global([data-theme='light']) .mark { color: rgb(var(--mark-rgb)); }
   .mark.warn, .mark.paused { color: #ffca54; }
   .mark.threat { color: #ff625d; }
   .mark.setup, .mark.loading { color: #a5b8c5; }

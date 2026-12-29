@@ -15,7 +15,7 @@
   <img alt="Linux, Windows und macOS" src="https://img.shields.io/badge/Linux%20%7C%20Windows%2010%2F11%20%7C%20macOS%2011%2B-informational">
 </p>
 
-![Rundgang durch Vigil: vier Ansichten, verschiedene Farbwelten, hell und dunkel](docs/screenshots/vigil-rundgang.gif)
+![Rundgang durch Vigil: sechs Ansichten, verschiedene Farbwelten, hell und dunkel](docs/screenshots/vigil-rundgang.gif)
 
 ## Was Vigil macht
 
@@ -24,12 +24,13 @@
 - **Quarantäne**: Funde werden eingeschlossen und lassen sich wiederherstellen, freigeben oder endgültig löschen.
 - **Systemcheck**: Unter Linux Updates, Firewall, offene Ports, Rootkits (rkhunter) und Härtung (Lynis); unter Windows Windows Update, Microsoft Defender, Firewall, BitLocker und offene Ports; unter macOS Updates, Firewall, Gatekeeper, Systemintegritätsschutz, FileVault und offene Ports. Mit verständlichen Erklärungen und Lösungen per Klick.
 - **Updates** für Vigil selbst, jede Version mit Ed25519 signiert und vor der Installation geprüft.
-- **Vier Ansichten** (Schild, Radar, Signal, Ebenen), **zehn Farbwelten**, acht Schriften, hell und dunkel, Deutsch und Englisch. Alles lässt sich oben rechts über das Palettensymbol direkt umschalten. Läuft im Tray mit Live-Menü, das Logo zeigt beim Prüfen den Fortschritt.
+- **Sechs Ansichten** (Schild, Radar, Signal, Ebenen, Kosmos, Kristall), **zehn Farbwelten**, acht Schriften, hell und dunkel, Deutsch und Englisch. Alles lässt sich oben rechts über das Palettensymbol direkt umschalten. Läuft im Tray mit Live-Menü, das Logo zeigt beim Prüfen den Fortschritt.
 
 | | |
 |---|---|
 | ![Ansicht Schild, Farbwelt Aurora](docs/screenshots/01-schild-aurora.png) | ![Ansicht Radar beim Prüfen, Farbwelt Glut](docs/screenshots/02-radar-glut.png) |
 | ![Ansicht Signal beim Prüfen, Farbwelt Fjord](docs/screenshots/03-signal-fjord.png) | ![Ansicht Ebenen, Farbwelt Kobalt hell](docs/screenshots/04-ebenen-kobalt-hell.png) |
+| ![Ansicht Kosmos, Farbwelt Solar](docs/screenshots/10-kosmos-solar.png) | ![Ansicht Kristall beim Prüfen, Farbwelt Nebula](docs/screenshots/11-kristall-nebula.png) |
 | ![Funde und Quarantäne, Farbwelt Sakura](docs/screenshots/05-funde-sakura.png) | ![Systemcheck, Farbwelt Nebula](docs/screenshots/06-system-nebula.png) |
 | ![Verlauf, Farbwelt Solar hell](docs/screenshots/07-verlauf-solar-hell.png) | ![Einstellungen mit Ansichten und Farbwelten](docs/screenshots/08-einstellungen.png) |
 
@@ -113,7 +114,7 @@ Antivirus for Linux, Windows and macOS, built on ClamAV, friendly and calm.
 - **Quarantine**: findings are locked away and can be restored, allowed or deleted for good.
 - **System check**: on Linux updates, firewall, open ports, rootkits (rkhunter) and hardening (Lynis); on Windows Windows Update, Microsoft Defender, firewall, BitLocker and open ports; on macOS updates, firewall, Gatekeeper, System Integrity Protection, FileVault and open ports. With plain explanations and one-click fixes.
 - **Updates** for Vigil itself, every version signed with Ed25519 and verified before installing.
-- **Four views** (Shield, Radar, Signal, Layers), **ten colour worlds**, eight fonts, light and dark, German and English. Switch everything directly with the palette icon at the top right. Lives in the tray with a live menu; the logo shows the progress while scanning.
+- **Six views** (Shield, Radar, Signal, Layers, Cosmos, Crystal), **ten colour worlds**, eight fonts, light and dark, German and English. Switch everything directly with the palette icon at the top right. Lives in the tray with a live menu; the logo shows the progress while scanning.
 
 The screenshots above show made-up sample data.
 

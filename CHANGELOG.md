@@ -1,5 +1,31 @@
 # Changelog
 
+## 0.4.12 (2026-12-29)
+
+### Neu
+- Zwei neue Ansichten: „Kosmos“, ein Schwarzes Loch mit glühender Scheibe, das beim Prüfen die Dateien anzieht, und „Kristall“, ein geschliffener Stein, der das Licht in einen Farbfächer bricht. Der Fächer zeigt die geprüften Ordner.
+
+### Verbessert
+- Die Rootkit-Prüfung prüft Hinweise von rkhunter jetzt nach, bevor sie erscheinen. Nachweislich Harmloses fällt weg, zum Beispiel Programme, die ein Systemupdate erneuert hat, oder Bildspeicher der Oberfläche. Was sich nicht als harmlos nachweisen lässt, wird weiterhin gemeldet.
+- Die Hinweise zur Härtung stehen jetzt in verständlichen Worten da: was gemeint ist und was man tun kann. Ähnliches ist zusammengefasst, und was nur für Server gilt, fällt weg.
+- Der Systemcheck prüft Updates jetzt zuletzt, damit die Zahl der verfügbaren Updates stimmt.
+
+### Behoben
+- Das Vigil-Zeichen oben links nimmt jetzt auch im hellen Modus die Farbe der gewählten Farbwelt an.
+
+---
+
+### New
+- Two new views: "Cosmos", a black hole with a glowing disc that pulls the files in while scanning, and "Crystal", a cut gem that splits the light into a fan of colour. The fan shows the scanned folders.
+
+### Improved
+- The rootkit check now verifies rkhunter's notes before showing them. Anything proven harmless is dropped, such as programs renewed by a system update or image memory of the desktop. Whatever cannot be proven harmless is still reported.
+- Hardening notes are now written in plain words: what they mean and what you can do. Similar items are combined, and items that only apply to servers are left out.
+- The system check now looks for updates last, so the number of available updates is correct.
+
+### Fixed
+- The Vigil mark at the top left now takes on the colour of the chosen colour world in light mode too.
+
 ## 0.4.11 (2026-12-24)
 
 ### Behoben

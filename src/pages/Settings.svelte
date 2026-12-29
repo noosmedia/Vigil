@@ -164,7 +164,7 @@
   </header>
 
   {#if settings}
-    <!-- Aussehen: vier Looks mit kleiner Vorschau -->
+    <!-- Aussehen: sechs Looks mit kleiner Vorschau -->
     <p class="label section-label">{t('settings.sections.look')}</p>
     <div class="tiles looks">
       {#each looks as l}
@@ -504,7 +504,7 @@
     margin-top: 8px;
   }
   .looks {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
   .palettes {
     grid-template-columns: repeat(5, minmax(0, 1fr));

@@ -12,6 +12,7 @@
 /* ===== Farbschemata: je dunkel und hell, Mitteltöne statt Schwarz und Weiß ===== */
 
 [data-palette] { --glow-rgb: initial; }
+/* --mark-rgb (nur hell): Farbe des Vigil-Zeichens, sein Gehäuse ist immer dunkel */
 
 /* Graphit: Graphit mit grünem Unterton, Minze als Statuslicht (Standard) */
 :root,
@@ -49,6 +50,7 @@
   --text-faint: #63747a;
   --safe: #00765f;
   --safe-rgb: 0, 118, 95;
+  --mark-rgb: 98, 237, 193;
   --warn: #a26a00;
   --warn-rgb: 162, 106, 0;
   --threat: #c7381f;
@@ -94,6 +96,7 @@
   --text-faint: #8d8d8c;
   --safe: #18191b;
   --safe-rgb: 24, 25, 27;
+  --mark-rgb: 240, 239, 234;
   --warn: #946100;
   --warn-rgb: 148, 97, 0;
   --threat: #c7381f;
@@ -139,6 +142,7 @@
   --text-faint: #908884;
   --safe: #b35b05;
   --safe-rgb: 179, 91, 5;
+  --mark-rgb: 244, 169, 90;
   --warn: #8d6c00;
   --warn-rgb: 141, 108, 0;
   --threat: #c4301f;
@@ -184,6 +188,7 @@
   --text-faint: #82949a;
   --safe: #0d7c70;
   --safe-rgb: 13, 124, 112;
+  --mark-rgb: 127, 225, 209;
   --warn: #946700;
   --warn-rgb: 148, 103, 0;
   --threat: #c2352a;
@@ -229,6 +234,7 @@
   --text-faint: #8a9180;
   --safe: #4e781d;
   --safe-rgb: 78, 120, 29;
+  --mark-rgb: 186, 217, 121;
   --warn: #8f6600;
   --warn-rgb: 143, 102, 0;
   --threat: #c2361f;
@@ -276,6 +282,7 @@
   --bg-sunk: #deedf5;
   --field-dot-rgb: 15, 36, 68;
   --safe-rgb: 0, 111, 101;
+  --mark-rgb: 74, 255, 215;
   --glow-rgb: 133, 87, 255;
 }
 
@@ -293,6 +300,7 @@
   --bg-sunk: #dae8ff;
   --field-dot-rgb: 13, 36, 71;
   --safe-rgb: 24, 81, 194;
+  --mark-rgb: 105, 187, 255;
   --glow-rgb: 12, 183, 255;
 }
 
@@ -310,6 +318,7 @@
   --bg-sunk: #ece1ff;
   --field-dot-rgb: 43, 26, 66;
   --safe-rgb: 102, 51, 185;
+  --mark-rgb: 194, 160, 255;
   --glow-rgb: 245, 70, 185;
 }
 
@@ -327,6 +336,7 @@
   --bg-sunk: #ffe2ed;
   --field-dot-rgb: 60, 19, 46;
   --safe-rgb: 163, 32, 99;
+  --mark-rgb: 255, 156, 207;
   --glow-rgb: 255, 128, 69;
 }
 
@@ -346,6 +356,7 @@
   --bg-sunk: #fff0cc;
   --field-dot-rgb: 61, 38, 13;
   --safe-rgb: 132, 82, 0;
+  --mark-rgb: 255, 213, 82;
   --glow-rgb: 241, 97, 0;
 }
 

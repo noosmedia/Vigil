@@ -136,7 +136,7 @@
   .heading { margin-bottom: 12px; font-size: 18px; letter-spacing: -.025em; }
   .close { width: 28px; height: 28px; }
   .looks, .colours, .fonts { display: grid; gap: 6px; }
-  .looks { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .looks { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .looks button[aria-pressed='false'], .fonts button[aria-pressed='false'] { background-color: var(--bg-sunk); border-color: var(--line); }
   .looks button:hover, .fonts button:hover { border-color: var(--safe); }
   .looks button { font-size: 12px; font-weight: 600; padding: 6px 0; gap: 3px; }

@@ -112,7 +112,7 @@ export interface Config {
   extraSignatures?: boolean
 }
 
-export const looks = ['feld', 'orbit', 'terminal', 'blaupause'] as const
+export const looks = ['feld', 'orbit', 'terminal', 'blaupause', 'kosmos', 'kristall'] as const
 export type Look = (typeof looks)[number]
 export const palettes = ['aurora', 'kobalt', 'nebula', 'sakura', 'solar', 'graphit', 'tinte', 'glut', 'fjord', 'moos'] as const
 export type Palette = (typeof palettes)[number]
