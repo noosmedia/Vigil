@@ -828,6 +828,10 @@ fn record(
             if !sha256.is_empty() && tracker.cfg.allowlist.iter().any(|a| a.sha256 == sha256) {
                 return;
             }
+            // Mustertreffer in reinen Textdateien sind Zufall, siehe hitfilter
+            if crate::hitfilter::is_harmless_text_hit(path, &signature) {
+                return;
+            }
             let id = format!("t{}", job.threats.len() + 1);
             let severity = crate::types::severity_of(&signature);
             let mut threat = Threat {

@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.4.13 (2027-01-01)
+
+### Behoben
+- Kein Fehlalarm mehr bei langen Textdateien: Zusatzregeln von Sanesecurity für Betrugsmails und Anhänge schlugen auch in Protokollen und Gesprächsmitschriften an, wenn dort zufällig die gleichen Wörter oder Zeichen vorkamen. Vigil prüft solche Treffer jetzt nach und meldet sie in reinen Textdateien nicht mehr. In Mails, Webseiten, Programmen und allen anderen Dateien wird unverändert gemeldet, ebenso alles, was ClamAV selbst erkennt.
+- Echtzeitschutz, USB-Wächter und Download-Wächter melden Dateien nicht mehr, die Sie in Vigil bereits freigegeben haben.
+
+---
+
+### Fixed
+- No more false alarms for long text files: additional Sanesecurity rules for scam emails and attachments also matched logs and chat transcripts that happened to contain the same words or characters. Vigil now verifies such matches and no longer reports them in plain text files. Emails, web pages, programs and all other files are reported as before, and so is everything ClamAV itself detects.
+- Real-time protection, USB guard and download guard no longer report files you have already allowed in Vigil.
+
 ## 0.4.12 (2026-12-29)
 
 ### Neu

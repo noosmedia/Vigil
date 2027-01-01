@@ -19,6 +19,7 @@ pub mod engine;
 #[cfg_attr(any(windows, target_os = "macos"), path = "win/extrasigs.rs")]
 pub mod extrasigs;
 pub mod fsutil;
+pub mod hitfilter;
 pub mod lock;
 #[cfg(target_os = "linux")]
 mod lynis;

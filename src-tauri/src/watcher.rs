@@ -106,6 +106,8 @@ fn check(app: &AppHandle, p: &Path) {
     let socket = vigil_core::clamd::clamd_socket();
     let (verdict, detail) = match vigil_core::clamd::scan_file_stream(&socket, p) {
         Ok(vigil_core::clamd::Verdict::Clean) => ("clean", None),
+        // Harmlose Textdateien und freigegebene Dateien sind kein Fund
+        Ok(vigil_core::clamd::Verdict::Infected(sig)) if vigil_core::hitfilter::is_ignored(&vigil_core::config::load_config().unwrap_or_default(), p, &sig) => ("clean", None),
         // Heuristische Erkennungen sind nur Hinweise
         Ok(vigil_core::clamd::Verdict::Infected(sig)) if crate::commands::is_hint_signature(&sig) => ("hint", Some(sig)),
         Ok(vigil_core::clamd::Verdict::Infected(sig)) => ("infected", Some(sig)),

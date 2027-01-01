@@ -388,7 +388,10 @@ pub fn start_agent(app: &AppHandle) {
         let app = app.clone();
         std::thread::spawn(move || {
             for line in BufReader::new(out).lines().map_while(Result::ok) {
-                let Ok(ev) = serde_json::from_str::<Value>(&line) else { continue };
+                let Ok(mut ev) = serde_json::from_str::<Value>(&line) else { continue };
+                if !filter_hits(&mut ev) {
+                    continue;
+                }
                 let _ = app.emit("pro-event", &ev);
                 match ev.get("type").and_then(|t| t.as_str()) {
                     Some("usb-result") => {
@@ -421,6 +424,26 @@ pub fn start_agent(app: &AppHandle) {
                 }
             }
         });
+    }
+}
+
+/// Nimmt harmlose und freigegebene Funde aus einem Ereignis des Agents heraus (siehe
+/// `vigil_core::hitfilter`). `false`: Das Ereignis entfällt ganz.
+fn filter_hits(ev: &mut Value) -> bool {
+    let ignored = |hit: &Value| {
+        let field = |k: &str| hit.get(k).and_then(|v| v.as_str()).unwrap_or_default();
+        let cfg = vigil_core::config::load_config().unwrap_or_default();
+        vigil_core::hitfilter::is_ignored(&cfg, std::path::Path::new(field("path")), field("signature"))
+    };
+    match ev.get("type").and_then(|t| t.as_str()) {
+        Some("realtime-hit") => !ignored(ev),
+        Some("usb-result") => {
+            if let Some(list) = ev.get_mut("threats").and_then(|t| t.as_array_mut()) {
+                list.retain(|t| !ignored(t));
+            }
+            true
+        }
+        _ => true,
     }
 }
 
@@ -482,3 +505,32 @@ pub fn watch(app: AppHandle) {
 }
 
 pub type AgentSlot = Mutex<Option<AgentHandle>>;
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+
+    #[test]
+    fn harmlose_funde_des_agents_entfallen() {
+        let dir = std::env::temp_dir().join(format!("vigil-agent-hits-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let sig = "Sanesecurity.Phishing.Fake.32721.BadQr.w8.UNOFFICIAL";
+        let file = |name: &str| {
+            let p = dir.join(name);
+            std::fs::write(&p, "W-8BEN, guidance, QR code").unwrap();
+            p.to_string_lossy().into_owned()
+        };
+        let (text, mail) = (file("chat.txt"), file("mail.eml"));
+
+        assert!(!filter_hits(&mut json!({ "type": "realtime-hit", "path": text, "signature": sig })));
+        assert!(filter_hits(&mut json!({ "type": "realtime-hit", "path": mail, "signature": sig })));
+        assert!(filter_hits(&mut json!({ "type": "realtime-hit", "path": text, "signature": "Eicar-Test-Signature" })));
+        assert!(filter_hits(&mut json!({ "type": "realtime-status", "watching": 3 })));
+
+        let mut usb = json!({ "type": "usb-result", "threats": [{ "path": text, "signature": sig }, { "path": mail, "signature": sig }] });
+        assert!(filter_hits(&mut usb));
+        assert_eq!(usb["threats"], json!([{ "path": mail, "signature": sig }]));
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+}
